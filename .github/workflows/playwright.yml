@@ -1,0 +1,116 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-tests:
+    name: Smoke Tests
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 30
+    runs-on: [self-hosted, linux, playwright]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Playwright Browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Smoke Tests
+        run: |
+          npx bddgen
+          npx playwright test --grep @smoke
+        env:
+          ENV: staging
+          TESTRAIL_URL: ${{ secrets.TESTRAIL_URL }}
+          TESTRAIL_USERNAME: ${{ secrets.TESTRAIL_USERNAME }}
+          TESTRAIL_API_KEY: ${{ secrets.TESTRAIL_API_KEY }}
+          TESTRAIL_PROJECT_ID: ${{ secrets.TESTRAIL_PROJECT_ID }}
+          BASE_URL_DEV: ${{ secrets.BASE_URL_DEV }}
+          BASE_URL_STAGING: ${{ secrets.BASE_URL_STAGING }}
+          BASE_URL_PROD: ${{ secrets.BASE_URL_PROD }}
+
+      - name: Publish Job Summary
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const workspace = process.env.GITHUB_WORKSPACE;
+            const path = `${workspace}/test-results/results.json`;
+            const branch = context.payload.pull_request ? context.payload.pull_request.head.ref : 'unknown';
+            const commit = context.sha.substring(0, 7);
+            
+            console.log(`Checking for results file at: ${path}`);
+            let lines = [];
+            
+            if (fs.existsSync(path)) {
+              console.log('✅ results.json found! Parsing...');
+              const s = JSON.parse(fs.readFileSync(path)).stats;
+              const total = s.expected + s.unexpected + s.skipped + s.flaky;
+              const status = s.unexpected === 0 ? '✅ Passed' : '❌ Failed';
+              
+              lines = [
+                `## 🎭 Smoke Test Results — ${status}`,
+                '',
+                '| Metric | Value |',
+                '|--------|-------|',
+                `| 🌿 Branch | \`${branch}\` |`,
+                `| 🔖 Commit | \`${commit}\` |`,
+                '| ⚙️ Environment | staging |',
+                '| 🏷️ Tag | @smoke |',
+                `| 🧪 Total Tests | \u200B${total} |`,
+                `| ✅ Passed | \u200B${s.expected} |`,
+                `| ❌ Failed | \u200B${s.unexpected} |`,
+                `| ⏭️ Skipped | \u200B${s.skipped} |`,
+                `| ⏱️ Duration | ${(s.duration / 1000).toFixed(1)}s |`,
+                '',
+                '📎 Download the full **Playwright HTML Report** from the Artifacts section below.'
+              ];
+            } else {
+              console.log('⚠️ results.json NOT found!');
+              lines = [
+                '## 🎭 Smoke Test Results — ⚠️ No results',
+                '',
+                `\`test-results/results.json\` was not found at path: \`${path}\`. Tests may have failed before completion.`
+              ];
+            }
+            
+            await core.summary.addRaw(lines.join('\n')).write();
+            console.log('📝 Successfully wrote Job Summary.');
+
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-allure-results
+          path: allure-results/
+          retention-days: 14

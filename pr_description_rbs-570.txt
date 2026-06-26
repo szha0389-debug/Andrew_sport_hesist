@@ -1,0 +1,16 @@
+## Value Confirmation (Required)
+
+**What actually changed?**
+- Implemented API-level BDD test scenarios to actively verify backend security restrictions preventing unauthorized Manager updates spanning across mismatched clubs (RBS-582).
+- Mapped existing End-to-End coverage logic to Club Configurations JIRA stories utilizing tracking tags (RBS-574).
+- Covered Club switching edge-case validation by executing automated duplication negative testing, ensuring players visually receive the "User already exists" block constraint when forcibly re-submitting an already joined club layout form (RBS-570).
+
+**Why does this matter?**
+Reduces the risk of unauthorized backend club manipulation inside the production API through automated regression security probes. Consolidates frontend duplication edge-cases to guarantee correct error validation during player club on-boarding processes ensuring system robustness.
+
+**Confidence level**
+- [x] High (clear, direct value)
+- [ ] Medium (indirect or enabling value)
+- [ ] Low (necessary but no direct value)
+
+**Related Jira:** [RBS-582](https://digitalsportsclubs.atlassian.net/browse/RBS-582), [RBS-570](https://digitalsportsclubs.atlassian.net/browse/RBS-570), [RBS-574](https://digitalsportsclubs.atlassian.net/browse/RBS-574)

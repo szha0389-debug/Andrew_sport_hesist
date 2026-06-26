@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+
+# Allure
+allure-results/
+allure-report/
+
+# BDD Generated Files
+.features-gen/
+specs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.secrets
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+screenshots/
+videos/
+traces/
+
+# Authentication storage states (contains sensitive tokens/cookies)
+tests/.auth/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+.cache/
+
+# Cucumber tsconfig (not needed without extension)
+.cucumber-tsconfig.json
+
+prompts
+
+docs
+
+# AI Automation (Local data and tooling)
+.github/qa-automation-ai/*.json
+.github/qa-automation-ai/scripts/
+.github/qa-automation-ai/workflows/
+.github/agents/

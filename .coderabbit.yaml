@@ -1,0 +1,82 @@
+# CodeRabbit Configuration
+# Visit https://docs.coderabbit.ai for full configuration options
+
+language: en-US
+tone_instructions: "Be concise, technical, and actionable. Focus on code quality, best practices, and potential bugs."
+
+chat:
+  auto_reply: true
+
+reviews:
+  profile: "chill" # Options: chill, assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/package-lock.json"
+    - "!**/allure-results/**"
+    - "!**/playwright-report/**"
+    - "!**/test-results/**"
+    - "!**/.env*"
+  
+  tools:
+    gitleaks:
+      enabled: true
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+    languagetool:
+      enabled: true
+      enabled_only: false
+      level: default
+
+  auto_review:
+    enabled: true
+    base_branches:
+      - main
+      - develop
+      - master
+    drafts: false
+    ignore_title_keywords:
+      - "@coderabbitai ignore"
+      - "coderabbit:ignore"
+
+  path_instructions:
+    - path: "tests/**/*.ts"
+      instructions: |
+        - Review test coverage and assertions
+        - Check for proper test isolation
+        - Verify BDD step definitions follow best practices
+        - Ensure proper use of Page Object Model
+        - Check for hardcoded test data
+    
+    - path: "tests/pages/**/*.ts"
+      instructions: |
+        - Verify locators are robust and maintainable
+        - Check for proper error handling
+        - Ensure methods are reusable and atomic
+        - Review naming conventions
+    
+    - path: "tests/features/**/*.feature"
+      instructions: |
+        - Ensure scenarios follow Given-When-Then pattern
+        - Check for scenario clarity and business value
+        - Verify feature file organization
+    
+    - path: "playwright.config.ts"
+      instructions: |
+        - Review configuration for best practices
+        - Check browser and device settings
+        - Verify reporter configurations
+        - Ensure proper environment handling
+
+    - path: ".github/workflows/**/*.yml"
+      instructions: |
+        - Review CI/CD pipeline efficiency
+        - Check for proper secret handling
+        - Verify test execution strategy
+        - Ensure proper artifact management
