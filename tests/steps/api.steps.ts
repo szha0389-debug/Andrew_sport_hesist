@@ -47,6 +47,37 @@ Given('I have an API client with auth token {string}', async ({ }, token: string
     console.log('✅ API client created with auth token');
 });
 
+Given('I have an API client authenticated as fan {string}', async ({ browser, authHelper, page, shContext }, accountName: string) => {
+    const account = getTestAccount(accountName);
+    const context = await authHelper.loginWithStorageState(browser, account);
+    const activePage = context.pages()[0] || await context.newPage();
+    shContext.currentPage = activePage;
+
+    const token = await extractTokenFromStorage(activePage, shContext);
+    if (!token) {
+        throw new Error(`Could not extract auth token for fan "${accountName}"`);
+    }
+
+    apiContext = await createApiContext(undefined, {
+        Authorization: `Bearer ${token}`,
+    });
+    console.log(`✅ API client authenticated as fan "${accountName}"`);
+});
+
+Given('I have a manager API client', async () => {
+    const apiBaseUrl = process.env.BASE_URL_STAGING_ADMIN || 'https://stg.sport-heist-admin.thedigitalba.com.au/en/';
+    apiContext = await createApiContext(apiBaseUrl);
+    console.log(`✅ Manager API client created with baseURL: ${apiBaseUrl}`);
+});
+
+When('I attempt manager login with email {string} and password {string}', async ({ }, email: string, password: string) => {
+    lastResponse = await apiPost(apiContext, '/api/auth/auth0/manager/login/', {
+        username: email,
+        password: password,
+    });
+    logResponse(lastResponse, '/api/auth/auth0/manager/login/');
+});
+
 // =============================================================================
 // HTTP METHODS
 // =============================================================================
@@ -97,6 +128,38 @@ When('I send a DELETE request to {string}', async ({ }, endpoint: string) => {
 Then('the response status should be {int}', async ({ }, expectedStatus: number) => {
     expectStatus(lastResponse, expectedStatus);
     console.log(`✅ Status is ${expectedStatus}`);
+});
+
+Then('the response status should be unauthorized', async () => {
+    if (![401, 403].includes(lastResponse.status)) {
+        throw new Error(
+            `Expected unauthorized response (401 or 403), but got ${lastResponse.status}. ` +
+            `Response: ${JSON.stringify(lastResponse.body, null, 2)}`
+        );
+    }
+    console.log(`✅ Unauthorized response received (${lastResponse.status})`);
+});
+
+Then('the response should not be successful', async () => {
+    if (lastResponse.ok) {
+        throw new Error(
+            `Expected failed response, but got ${lastResponse.status}. ` +
+            `Response: ${JSON.stringify(lastResponse.body, null, 2)}`
+        );
+    }
+    console.log(`✅ Response failed as expected (${lastResponse.status})`);
+});
+
+Then('the response body should be a non-empty list', async () => {
+    const body = lastResponse.body;
+    const list = Array.isArray(body) ? body : body?.results;
+
+    if (!Array.isArray(list) || list.length === 0) {
+        throw new Error(
+            `Expected a non-empty list in response body, got: ${JSON.stringify(body, null, 2)}`
+        );
+    }
+    console.log(`✅ Response contains a non-empty list (${list.length} items)`);
 });
 
 Then('the response should be successful', async () => {

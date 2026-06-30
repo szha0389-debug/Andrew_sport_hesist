@@ -16,14 +16,14 @@ Feature: Fan Stadium
     When I send a message "" to Fan Stadium
     Then I should not see "" at the end of the stream
 
-  #  @J09-TC07 @regression
-  #  Scenario: Verify duplicate submission (double-click) creates only one post
-  #    Given I login with storage state as fan "barcelonaFan_001"
-  #    When I go to "Backchat"
-  #    And I attempt to join the Fan Stadium discussion
-  #    Then I should see the chat input field
-  #    When I double-click to send a message "Test duplicate C501" to Fan Stadium
-  #    Then I should see "Test duplicate C501" only once in the Fan Stadium stream
+  @J09-TC07 @regression
+  Scenario: Verify duplicate submission (double-click) creates only one post
+    Given I login with storage state as fan "barcelonaFan_001"
+    When I go to "Backchat"
+    And I attempt to join the Fan Stadium discussion
+    Then I should see the chat input field
+    When I double-click to send a message "Test duplicate C501" to Fan Stadium
+    Then I should see "Test duplicate C501" only once in the Fan Stadium stream
 
   @J09-TC01 @regression
   Scenario: Verify post order remains strictly chronological under concurrent posting
@@ -46,20 +46,20 @@ Feature: Fan Stadium
       | Manager post |
       | Fan post 2   |
 
-  #  @J09-TC04 @regression
-  #  Scenario: Verify hate speech is rejected and not visible in stream
-  #    Given I login with storage state as fan "barcelonaFan_003"
-  #    And I go to "Backchat"
-  #    And I attempt to join the Fan Stadium discussion
-  #    When I send a message "Hate speech message" to Fan Stadium
-  #    And I login with storage state as fan "barcelonaFan_002"
-  #    And I go to "Backchat"
-  #    And I attempt to join the Fan Stadium discussion
-  #    And I report the message "Hate speech message" as "Harassment"
-  #    And I login with storage state as fan "barcelonaFan_003"
-  #    And I go to "Backchat"
-  #    And I attempt to join the Fan Stadium discussion
-  #    Then I should see the message removal placeholder for "Hate speech message"
+  @J09-TC04 @regression
+  Scenario: Verify hate speech is rejected and not visible in stream
+    Given I login with storage state as fan "barcelonaFan_003"
+    And I go to "Backchat"
+    And I attempt to join the Fan Stadium discussion
+    When I send a message "Hate speech message" to Fan Stadium
+    And I login with storage state as fan "barcelonaFan_002"
+    And I go to "Backchat"
+    And I attempt to join the Fan Stadium discussion
+    And I report the message "Hate speech message" as "Harassment"
+    And I login with storage state as fan "barcelonaFan_003"
+    And I go to "Backchat"
+    And I attempt to join the Fan Stadium discussion
+    Then I should see the message removal placeholder for "Hate speech message"
 
   @J09-TC05 @smoke @issue=RBS-832
   Scenario: Verify fan can send a message in Fan Stadium during a live match

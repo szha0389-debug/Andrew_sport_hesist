@@ -165,6 +165,23 @@ Feature: War Room
       And I click button "New Idea"
       Then I should see the become a member modal
 
+    @J06-TC05 @regression
+    Scenario: Unverified user cannot like ideas in War Room
+      Given create single idea by user "barcelonaFan_001"
+      And I login with storage state as fan "barcelonaFan_004"
+      When I go to "War Room"
+      And I attempt to like an idea
+      Then I should see the become a member modal
+
+    @J06-TC05 @regression
+    Scenario: Unverified user cannot vote on proposals in War Room
+      Given create single position proposals by user "barcelonaFan_001"
+      And like created proposals by user "barcelonaFan_002"
+      And I login with storage state as fan "barcelonaFan_004"
+      When I go to "War Room"
+      And I attempt to vote on a proposal
+      Then I should see the become a member modal
+
     @J06-TC02 @smoke
     Scenario: Insufficient credits blocks idea creation
       Given I login with storage state as fan "barcelonaFan_006"
